@@ -30,9 +30,15 @@ const Admin = () => {
         }
         setProductCount(totalProducts);
 
-        // 🔹 Fetch employees (if global collection)
-        const empSnap = await getDocs(collection(db, "employees"));
-        setEmployeeCount(empSnap.size);
+        // 🔹 Fetch employees nested under branches
+        let totalEmployees = 0;
+        for (const branchDoc of branchSnap.docs) {
+          const empSnap = await getDocs(
+            collection(db, `branches/${branchDoc.id}/employees`)
+          );
+          totalEmployees += empSnap.size;
+        }
+        setEmployeeCount(totalEmployees);
 
         // 🔹 Fetch offers
         const offerSnap = await getDocs(collection(db, "offers"));
@@ -68,9 +74,7 @@ const Admin = () => {
             {/* Branches */}
             <div className="bg-white shadow-md rounded-xl p-6 text-center">
               <h2 className="text-gray-500 text-sm">Total Branches</h2>
-              <p className="text-2xl font-bold text-indigo-600">
-                {branchCount}
-              </p>
+              <p className="text-2xl font-bold text-indigo-600">{branchCount}</p>
               <button
                 onClick={() => navigate("/admin/manage-branches")}
                 className="mt-3 bg-indigo-500 text-white px-4 py-2 rounded-lg hover:bg-indigo-600"
@@ -82,9 +86,7 @@ const Admin = () => {
             {/* Products */}
             <div className="bg-white shadow-md rounded-xl p-6 text-center">
               <h2 className="text-gray-500 text-sm">Products</h2>
-              <p className="text-2xl font-bold text-green-600">
-                {productCount}
-              </p>
+              <p className="text-2xl font-bold text-green-600">{productCount}</p>
               <button
                 onClick={() => navigate("/admin/all-products")}
                 className="mt-3 bg-green-500 text-white px-4 py-2 rounded-lg hover:bg-green-600"
@@ -96,9 +98,7 @@ const Admin = () => {
             {/* Employees */}
             <div className="bg-white shadow-md rounded-xl p-6 text-center">
               <h2 className="text-gray-500 text-sm">Employees</h2>
-              <p className="text-2xl font-bold text-yellow-600">
-                {employeeCount}
-              </p>
+              <p className="text-2xl font-bold text-yellow-600">{employeeCount}</p>
               <button
                 onClick={() => navigate("/admin/employee-list")}
                 className="mt-3 bg-yellow-500 text-white px-4 py-2 rounded-lg hover:bg-yellow-600"
@@ -110,9 +110,7 @@ const Admin = () => {
             {/* Offers */}
             <div className="bg-white shadow-md rounded-xl p-6 text-center">
               <h2 className="text-gray-500 text-sm">Active Offers</h2>
-              <p className="text-2xl font-bold text-pink-600">
-                {offerCount}
-              </p>
+              <p className="text-2xl font-bold text-pink-600">{offerCount}</p>
               <button
                 onClick={() => navigate("/admin/offers-discounts")}
                 className="mt-3 bg-pink-500 text-white px-4 py-2 rounded-lg hover:bg-pink-600"
